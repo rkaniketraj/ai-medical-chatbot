@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "medtriage-ai"
+version = "1.0.0"
+description = "Clinical intake, hybrid FAISS RAG medical assistant, and document analyzer built with Gradio and OpenAI."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Aniket Raj" }]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

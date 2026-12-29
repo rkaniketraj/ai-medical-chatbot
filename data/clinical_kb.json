@@ -1,0 +1,86 @@
+[
+  {
+    "id": "KB-001",
+    "specialty": "Cardiology",
+    "title": "Chest Pain Triage and OPQRST Intake",
+    "keywords": ["chest pain", "angina", "pressure", "tightness", "left arm", "jaw pain", "exertion", "palpitations"],
+    "content": "When assessing chest discomfort during intake, gather OPQRST details: onset (sudden vs gradual), provocation/palliation (exertion, rest, deep breathing, eating), quality (crushing, sharp, burning), radiation (left arm, jaw, back), severity (0-10), and timing/duration. Associated diaphoresis, dyspnea, syncope, or nausea are high-risk red flags requiring urgent emergency evaluation for acute coronary syndrome, pulmonary embolism, or aortic dissection."
+  },
+  {
+    "id": "KB-002",
+    "specialty": "Pulmonology",
+    "title": "Dyspnea and Persistent Cough Assessment",
+    "keywords": ["shortness of breath", "dyspnea", "cough", "wheezing", "asthma", "sputum", "fever", "breathing"],
+    "content": "For shortness of breath or cough, document duration (acute under 3 weeks, subacute 3-8 weeks, chronic over 8 weeks), sputum color or hemoptysis, nocturnal symptoms, wheezing, fever, sick contacts, smoking history, and environmental triggers. Red flags include inability to speak in full sentences, cyanosis, stridor, unilateral leg swelling with acute dyspnea, or resting oxygen desaturation."
+  },
+  {
+    "id": "KB-003",
+    "specialty": "Neurology",
+    "title": "Headache and Migraine Clinical History",
+    "keywords": ["headache", "migraine", "aura", "photophobia", "nausea", "thunderclap", "neck stiffness", "vision"],
+    "content": "Key history for headaches includes onset speed, location (unilateral vs bilateral), character (throbbing vs tight band), visual aura, photophobia, phonophobia, nausea, medication frequency (to screen for medication-overuse headache), and sleep or hydration triggers. Red flags (SNOOP10) include thunderclap onset, fever with neck stiffness, new neurological deficits, papilledema, or new headache after age 50."
+  },
+  {
+    "id": "KB-004",
+    "specialty": "Neurology",
+    "title": "Stroke Recognition (BE-FAST Criteria)",
+    "keywords": ["stroke", "face droop", "arm weakness", "slurred speech", "numbness", "confusion", "vision loss", "balance"],
+    "content": "Acute focal neurological symptoms require immediate emergency care. Screen with BE-FAST: Balance loss, Eyes (sudden visual field loss or diplopia), Face drooping, Arm or leg weakness/numbness on one side, Speech difficulty or aphasia, and Time of last known normal. Document exact symptom onset time because thrombolytic and thrombectomy windows are time-critical."
+  },
+  {
+    "id": "KB-005",
+    "specialty": "Gastroenterology",
+    "title": "Abdominal Pain Localization and Red Flags",
+    "keywords": ["abdominal pain", "stomach", "nausea", "vomiting", "diarrhea", "acid reflux", "gerd", "constipation"],
+    "content": "Clarify quadrant localization (epigastric, RUQ, RLQ, LUQ, LLQ, diffuse), relation to meals, bowel habit changes, stool appearance, fever, and hydration status. Epigastric burning after meals suggests GERD or gastritis; migrating RLQ pain with anorexia raises concern for appendicitis. Red flags include rigid/board-like abdomen, hematemesis, melena, persistent bilious vomiting, or severe pain in pregnancy."
+  },
+  {
+    "id": "KB-006",
+    "specialty": "Endocrinology",
+    "title": "Fatigue, Thirst, and Metabolic Screening Intake",
+    "keywords": ["fatigue", "tiredness", "thirst", "frequent urination", "weight loss", "weight gain", "thyroid", "diabetes"],
+    "content": "For persistent fatigue or unintended weight change, ask about sleep quality, polyuria, polydipsia, heat or cold intolerance, hair/skin changes, dietary intake, menstrual regularity, and family history of diabetes or thyroid disease. Useful clinician follow-up labs often include CBC, CMP, HbA1c, fasting glucose, TSH, ferritin, and vitamin B12/D depending on clinical exam."
+  },
+  {
+    "id": "KB-007",
+    "specialty": "Mental Health",
+    "title": "Anxiety, Stress, and Sleep Disturbance Intake",
+    "keywords": ["anxiety", "panic", "stress", "insomnia", "sleep", "worry", "restless", "racing heart"],
+    "content": "Explore symptom duration, specific stressors, panic episode frequency and physical sensations (palpitations, trembling, air hunger), sleep onset vs maintenance difficulty, caffeine/substance use, and impact on work or relationships. Differentiate primary anxiety from medical mimics such as hyperthyroidism, arrhythmias, or medication side effects. Always screen gently for hopelessness or self-harm."
+  },
+  {
+    "id": "KB-008",
+    "specialty": "Mental Health",
+    "title": "Depressive Symptoms and Mood History",
+    "keywords": ["depression", "sad", "low mood", "anhedonia", "hopeless", "appetite", "concentration", "worthless"],
+    "content": "Gather duration of low mood or loss of interest (anhedonia), changes in sleep or appetite, psychomotor slowing or agitation, fatigue, guilt, and concentration difficulty over the past two weeks (PHQ-9 domains). Ask about prior mood episodes, periods of elevated energy or reduced need for sleep, support network, and current therapy or medications."
+  },
+  {
+    "id": "KB-009",
+    "specialty": "Dermatology",
+    "title": "Rash and Skin Lesion History",
+    "keywords": ["rash", "itching", "hives", "eczema", "skin", "blister", "redness", "allergy"],
+    "content": "Document rash onset, initial site and spread pattern, morphology (macules, raised plaques, vesicles, hives), pruritus or pain, new medications or soaps/foods, outdoor exposure, and fever. Red flags include rapid facial/lip/tongue swelling with breathing trouble (anaphylaxis), mucosal blistering, painful dusky skin, or non-blanching petechiae with fever."
+  },
+  {
+    "id": "KB-010",
+    "specialty": "Infectious Disease",
+    "title": "Fever and Acute Viral vs Bacterial Intake",
+    "keywords": ["fever", "chills", "body ache", "sore throat", "flu", "infection", "sinus", "ear pain"],
+    "content": "Record highest measured temperature, duration of fever, chills/rigors, focal symptoms (sore throat, earache, sinus pressure, dysuria, cough, rash), recent travel, immunization status, and antipyretic response. Urgent evaluation is warranted for persistent high fever, confusion, stiff neck, severe dehydration, immunocompromised status, or fever in infants under 3 months."
+  },
+  {
+    "id": "KB-011",
+    "specialty": "Musculoskeletal",
+    "title": "Back Pain and Joint Pain Evaluation",
+    "keywords": ["back pain", "joint pain", "knee", "shoulder", "sprain", "sciatica", "numbness", "swelling"],
+    "content": "Clarify trauma or overuse history, mechanical vs inflammatory pattern (morning stiffness over 30-60 minutes), joint warmth or swelling, and radiation down an extremity. Cauda equina red flags include saddle anesthesia, new bowel or bladder incontinence/retention, progressive leg weakness, fever, or history of malignancy with night pain."
+  },
+  {
+    "id": "KB-012",
+    "specialty": "Preventive & General Medicine",
+    "title": "Medication Reconciliation and Allergy Documentation",
+    "keywords": ["medication", "prescription", "allergy", "supplement", "dosage", "history", "chronic", "surgery"],
+    "content": "Every thorough clinical intake should document current prescription medications (with dose and frequency), over-the-counter drugs, herbal supplements, drug or food allergies (and the exact reaction type), past medical conditions, prior surgeries/hospitalizations, and relevant family history. Accurate reconciliation prevents adverse drug interactions during clinician follow-up."
+  }
+]

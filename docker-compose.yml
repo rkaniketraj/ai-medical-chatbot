@@ -1,8 +1,23 @@
-
 services:
-  app:
-    build: .
+  medtriage:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: medtriage-ai:latest
+    container_name: medtriage-ai
     env_file:
-      - .env
+      - path: .env
+        required: false
+    environment:
+      - GRADIO_SERVER_NAME=0.0.0.0
+      - GRADIO_SERVER_PORT=7860
+      - INDEX_DIR=/app/storage/faiss_index
     ports:
       - "7860:7860"
+    volumes:
+      - faiss_store:/app/storage/faiss_index
+      - ./exports:/app/exports
+    restart: unless-stopped
+
+volumes:
+  faiss_store:

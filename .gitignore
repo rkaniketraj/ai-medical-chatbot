@@ -1,20 +1,26 @@
-# Environment / secrets
+# Environment & secrets
 .env
-env_example
+.env.*
+!.env.example
 
-# Python
+# Python caches & virtual environments
 __pycache__/
 *.py[cod]
+*$py.class
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
 .venv/
 venv/
-.ipynb_checkpoints/
+build/
+dist/
 
-# Large generated artifacts (re-generate via the vector DB notebooks)
-*.csv
-*.parquet
+# Generated runtime artifacts
+storage/faiss_index/
+exports/
+*.log
 
-# OS / editor
+# OS & editor files
 .DS_Store
 Thumbs.db
 .vscode/
