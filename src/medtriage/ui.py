@@ -1,4 +1,4 @@
-"""Gradio interface for MedTriage AI."""
+"""Gradio interface matching the original interview / upload / description flow."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from medtriage.llm import LLMClient
 from medtriage.retrieval import KnowledgeIndex
 
 LANGUAGES = ["English", "Hindi", "Spanish", "French", "German", "Italian"]
+INTERVIEWERS = ["Sarah", "Aaron"]
 
 
 def build_app(settings: Settings) -> gr.Blocks:
@@ -18,25 +19,41 @@ def build_app(settings: Settings) -> gr.Blocks:
     index.load_or_build()
     engine = InterviewEngine(settings, llm, index)
 
-    def start_interview(language, question_count):
-        state, opening = engine.start(language, question_count)
+    def start_interview(language, interviewer, question_count, audio_on):
+        state, opening = engine.start(language, interviewer, question_count)
         chat = [{"role": "assistant", "content": opening}]
-        return state, chat, opening, None
+        audio_path = llm.speak(opening, settings.exports_dir / "latest_reply.mp3") if audio_on else None
+        return state, chat, "", audio_path, None, ""
 
-    def send_message(state, user_text, chat, audio_on):
+    def send_message(state, user_text, voice_clip, chat, audio_on):
         state = state or InterviewState()
+        spoken = llm.transcribe(voice_clip) if audio_on and voice_clip else ""
+        message = (user_text or "").strip() or spoken
         if not state.started:
-            return state, chat, "Click Start Interview first.", None, ""
-        state, answer, _done = engine.reply(state, user_text)
+            return state, chat, "Click Start Interview first.", None, "", None, "", None
+        state, answer, done = engine.reply(state, message)
         chat = list(chat or [])
-        chat.append({"role": "user", "content": user_text})
+        if message:
+            chat.append({"role": "user", "content": message})
         chat.append({"role": "assistant", "content": answer})
-        audio_path = None
-        if audio_on:
-            audio_path = llm.speak(answer, settings.exports_dir / "latest_reply.mp3")
-        return state, chat, answer, audio_path, ""
+        audio_path = llm.speak(answer, settings.exports_dir / "latest_reply.mp3") if audio_on else None
+        report_text, report_file = ("", None)
+        if done:
+            report_text, pdf_path = engine.build_report(state)
+            report_file = str(pdf_path)
+        return state, chat, answer, audio_path, "", None, report_text, report_file
 
-    def make_report(state):
+    def end_interview(state):
+        state = state or InterviewState()
+        state, closing = engine.end(state)
+        report_text, pdf_path = ("", None)
+        if state.transcript:
+            report_text, path = engine.build_report(state)
+            pdf_path = str(path)
+        chat_note = closing
+        return state, chat_note, report_text, pdf_path
+
+    def generate_report(state):
         state = state or InterviewState()
         if not state.transcript:
             return "Start an interview first.", None
@@ -49,78 +66,86 @@ def build_app(settings: Settings) -> gr.Blocks:
         report, pdf_path = engine.analyze_document(file_obj.name, language)
         return report, str(pdf_path)
 
-    mode = "Live OpenAI mode" if llm.live else "Local demo mode (add OPENAI_API_KEY for live LLM)"
-
-    with gr.Blocks(title="MedTriage AI") as demo:
+    with gr.Blocks(title="AI Medical Chatbot - Interviewer") as demo:
         state = gr.State(InterviewState())
         gr.Markdown(
-            f"""# MedTriage AI
-Clinical intake assistant with FAISS retrieval, document analysis, and downloadable reports.
-
-**Status:** {mode}
-
-This is an educational tool. It does not diagnose, treat, or replace emergency care.
+            """# AI Medical Chatbot - Interviewer
+Structured clinical interviews, multilingual support, document-based reports, and FAISS retrieval.
+This is an educational tool and not a diagnosis.
 """
         )
 
         with gr.Tab("Interview"):
             with gr.Row():
                 language = gr.Dropdown(LANGUAGES, value="English", label="Language")
-                question_count = gr.Slider(8, 25, value=12, step=1, label="Max questions")
-                audio_on = gr.Checkbox(value=False, label="Speak replies (TTS)")
+                interviewer = gr.Dropdown(INTERVIEWERS, value="Sarah", label="Interviewer")
+                question_count = gr.Slider(10, 25, value=12, step=1, label="Number of questions")
+                audio_on = gr.Checkbox(value=False, label="Enable audio")
             start_btn = gr.Button("Start Interview", variant="primary")
-            chatbot = gr.Chatbot(label="Intake conversation", height=420, type="messages")
-            user_box = gr.Textbox(label="Your reply", placeholder="Describe your symptoms...")
-            send_btn = gr.Button("Send")
-            latest = gr.Textbox(label="Latest assistant reply", lines=4)
+            chatbot = gr.Chatbot(label="Interview", height=420, type="messages")
+            user_box = gr.Textbox(label="Your reply", placeholder="Type your answer...")
+            voice_clip = gr.Audio(label="Or speak your answer", sources=["microphone"], type="filepath")
+            with gr.Row():
+                send_btn = gr.Button("Send")
+                end_btn = gr.Button("End Interview")
+            latest = gr.Textbox(label="Latest interviewer message", lines=3)
             audio_out = gr.Audio(label="Spoken reply", type="filepath")
-            report_btn = gr.Button("Generate Report")
+            report_btn = gr.Button("Download Report")
             report_box = gr.Textbox(label="Report", lines=12)
             report_file = gr.File(label="Download PDF")
 
             start_btn.click(
                 start_interview,
-                inputs=[language, question_count],
-                outputs=[state, chatbot, latest, audio_out],
+                inputs=[language, interviewer, question_count, audio_on],
+                outputs=[state, chatbot, latest, audio_out, report_file, report_box],
             )
             send_btn.click(
                 send_message,
-                inputs=[state, user_box, chatbot, audio_on],
-                outputs=[state, chatbot, latest, audio_out, user_box],
+                inputs=[state, user_box, voice_clip, chatbot, audio_on],
+                outputs=[state, chatbot, latest, audio_out, user_box, voice_clip, report_box, report_file],
             )
             user_box.submit(
                 send_message,
-                inputs=[state, user_box, chatbot, audio_on],
-                outputs=[state, chatbot, latest, audio_out, user_box],
+                inputs=[state, user_box, voice_clip, chatbot, audio_on],
+                outputs=[state, chatbot, latest, audio_out, user_box, voice_clip, report_box, report_file],
             )
-            report_btn.click(make_report, inputs=[state], outputs=[report_box, report_file])
+            end_btn.click(
+                end_interview,
+                inputs=[state],
+                outputs=[state, latest, report_box, report_file],
+            )
+            report_btn.click(generate_report, inputs=[state], outputs=[report_box, report_file])
 
-        with gr.Tab("Document Analysis"):
-            doc_language = gr.Dropdown(LANGUAGES, value="English", label="Report language")
-            upload = gr.File(label="Upload TXT / PDF / DOCX", file_types=[".txt", ".pdf", ".docx"])
-            analyze_btn = gr.Button("Analyze Document", variant="primary")
-            doc_report = gr.Textbox(label="Document report", lines=14)
-            doc_file = gr.File(label="Download PDF")
+        with gr.Tab("Upload Document"):
+            doc_language = gr.Dropdown(LANGUAGES, value="English", label="Language")
+            upload = gr.File(label="Upload patient document", file_types=[".txt", ".pdf", ".docx"])
+            analyze_btn = gr.Button("Generate Report", variant="primary")
+            doc_report = gr.Textbox(label="Clinical report", lines=14)
+            doc_file = gr.File(label="Download report")
             analyze_btn.click(
                 analyze_file,
                 inputs=[upload, doc_language],
                 outputs=[doc_report, doc_file],
             )
 
-        with gr.Tab("About"):
+        with gr.Tab("Description"):
             gr.Markdown(
                 """
-### How it works
-1. A deterministic safety screen checks for emergency red flags before any model call.
-2. FAISS retrieves matching notes from `data/clinical_kb.json`.
-3. The LLM asks structured intake questions and writes a summary report.
-4. Reports can be exported as PDF.
+### Interview
+1. Click **Start Interview**.
+2. Choose language, interviewer (Sarah or Aaron), question count (10–25), and audio if wanted.
+3. Answer the first four questions: name, age, location, and occupation.
+4. Continue with tailored follow-up questions by text or voice.
+5. Click **End Interview** at any time, or finish the question set.
+6. Download the generated report.
 
-### Stack
-Gradio UI, FAISS vector search, OpenAI-compatible chat/embeddings/TTS, PDF/DOCX parsing.
+### Upload Document
+1. Upload a patient document (TXT, PDF, or DOCX).
+2. Select a language and click **Generate Report**.
+3. Download the resulting clinical report.
 
-### Limits
-Not for emergencies. If you have chest pain, stroke signs, trouble breathing, or thoughts of self-harm, contact local emergency services immediately.
+### Notes
+Questions and reports are shown in the selected language. User answers are translated to English for retrieval and processing when needed.
 """
             )
 

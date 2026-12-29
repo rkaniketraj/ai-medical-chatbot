@@ -8,7 +8,9 @@ This is an educational tool. It does not diagnose, prescribe, or replace emergen
 
 ## Features
 
-- Structured intake chat with configurable question count (8–25)
+- Structured interview: four fixed opening questions, then tailored follow-ups
+- Interviewer choice: Sarah (compassionate) or Aaron (direct)
+- Configurable question count (10–25)
 - Emergency red-flag screening before the model replies
 - FAISS retrieval over a local clinical knowledge corpus
 - Multilingual replies: English, Hindi, Spanish, French, German, Italian
@@ -73,9 +75,9 @@ docker compose up --build
 
 ## Usage
 
-1. **Interview** — start intake, answer questions, then generate a report.
-2. **Document Analysis** — upload a file and generate a summary.
-3. **About** — architecture and safety notes.
+1. **Interview** — click Start Interview, choose language / interviewer / question count / audio, answer the four opening questions, continue with follow-ups by text or voice, then End Interview or finish the set and download the report.
+2. **Upload Document** — upload TXT, PDF, or DOCX, choose a language, click Generate Report, then download it.
+3. **Description** — usage notes for the interview and upload flow.
 
 ## Disclaimer
 

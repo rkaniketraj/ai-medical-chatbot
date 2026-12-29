@@ -1,4 +1,4 @@
-"""OpenAI-compatible chat, embedding, and TTS helpers with a local fallback."""
+"""OpenAI-compatible chat, embedding, translation, speech, and TTS helpers."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import numpy as np
 from openai import OpenAI
 
 from medtriage.config import Settings
+from medtriage.prompts import TRANSLATE_SYSTEM
 
 
 class LLMClient:
@@ -35,6 +36,20 @@ class LLMClient:
         )
         return (response.choices[0].message.content or "").strip()
 
+    def translate(self, text: str, language: str, force: bool = False) -> str:
+        cleaned = (text or "").strip()
+        if not cleaned or (language == "English" and not force):
+            return cleaned
+        if not self._client:
+            return cleaned
+        return self.chat(
+            [
+                {"role": "system", "content": TRANSLATE_SYSTEM.format(language=language)},
+                {"role": "user", "content": cleaned},
+            ],
+            temperature=0.0,
+        )
+
     def embed(self, texts: list[str]) -> np.ndarray:
         if not texts:
             return np.zeros((0, 256), dtype=np.float32)
@@ -51,6 +66,19 @@ class LLMClient:
                 if backend == "openai":
                     raise
         return np.vstack([self._hash_embed(text) for text in texts]).astype(np.float32)
+
+    def transcribe(self, audio_path: str | None) -> str:
+        if not audio_path or not self._client:
+            return ""
+        try:
+            with open(audio_path, "rb") as audio_file:
+                result = self._client.audio.transcriptions.create(
+                    model="whisper-1",
+                    file=audio_file,
+                )
+            return (result.text or "").strip()
+        except Exception:
+            return ""
 
     def speak(self, text: str, output_path: Path) -> Path | None:
         if not self._client or not text.strip():
@@ -88,9 +116,6 @@ class LLMClient:
             "",
         )
         return (
-            "Demo mode (no OPENAI_API_KEY). I can still run intake, retrieval, and "
-            "report export locally.\n\n"
-            f"You said: {last_user[:500]}\n\n"
-            "Please add OPENAI_API_KEY to .env for live clinical-style responses. "
-            "This tool is educational and is not a diagnosis."
+            "Please tell me more about your main health concern, including when it started "
+            f"and what makes it better or worse. You said: {last_user[:300]}"
         )
