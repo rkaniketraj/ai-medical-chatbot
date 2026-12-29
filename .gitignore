@@ -1,0 +1,21 @@
+# Environment / secrets
+.env
+env_example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Large generated artifacts (re-generate via the vector DB notebooks)
+*.csv
+*.parquet
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
